@@ -16,6 +16,7 @@
   --grey-bg:#eceeea; --grey-fg:#4f5650;
   --amber-bg:#fbefd6; --amber-fg:#8a5a00;
   --blue-bg:#dfe9f7; --blue-fg:#24508f;
+  --violet-bg:#ebe4f7; --violet-fg:#5b3a96;
   --green-bg:#dcefe0; --green-fg:#1f6a35;
   --red-bg:#f8e0dd; --red-fg:#9b2c22;
   --shadow:0 10px 40px rgba(20,30,25,.18);
@@ -29,6 +30,7 @@
   --grey-bg:#262b28; --grey-fg:#b4bcb5;
   --amber-bg:#3a2e14; --amber-fg:#f0c66b;
   --blue-bg:#1b2a40; --blue-fg:#9cc0f2;
+  --violet-bg:#2c2240; --violet-fg:#c7b0f2;
   --green-bg:#173222; --green-fg:#8fd6a4;
   --red-bg:#3a1c19; --red-fg:#f2a49b;
   --shadow:0 10px 40px rgba(0,0,0,.5); color-scheme:dark}}
@@ -38,6 +40,7 @@
   --grey-bg:#262b28; --grey-fg:#b4bcb5;
   --amber-bg:#3a2e14; --amber-fg:#f0c66b;
   --blue-bg:#1b2a40; --blue-fg:#9cc0f2;
+  --violet-bg:#2c2240; --violet-fg:#c7b0f2;
   --green-bg:#173222; --green-fg:#8fd6a4;
   --red-bg:#3a1c19; --red-fg:#f2a49b;
   --shadow:0 10px 40px rgba(0,0,0,.5); color-scheme:dark}
@@ -78,7 +81,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .notice{margin-top:16px;padding:10px 14px;border-radius:8px;background:var(--amber-bg);color:var(--amber-fg);font-size:14px}
 
 .tablebox{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:980px}
+table{width:100%;border-collapse:collapse;min-width:1100px}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
 tr:last-child td{border-bottom:none}
@@ -97,6 +100,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)
 .t-grey{background-color:var(--grey-bg);color:var(--grey-fg)}
 .t-amber{background-color:var(--amber-bg);color:var(--amber-fg)}
 .t-blue{background-color:var(--blue-bg);color:var(--blue-fg)}
+.t-violet{background-color:var(--violet-bg);color:var(--violet-fg)}
 .t-green{background-color:var(--green-bg);color:var(--green-fg)}
 .t-red{background-color:var(--red-bg);color:var(--red-fg)}
 .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
@@ -106,6 +110,10 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)
 .rowbtn:hover{background:var(--surface-2)}
 .copy{white-space:nowrap;border:none;background:none;padding:0 0 0 6px;cursor:pointer;color:var(--muted);font-size:12px;text-decoration:underline}
 .mail{overflow-wrap:anywhere;max-width:240px}
+/* Barkod: kargocuya gönderilen ekran görüntüsünde okunacak kadar büyük ve net */
+.barcode{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.barcode b{font-family:var(--f-mono);font-weight:500;font-size:16px;letter-spacing:.04em;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;font-variant-numeric:tabular-nums;user-select:all}
+.barcode .copy{padding-left:0}
 .tablebox .mail{white-space:nowrap;max-width:none}
 
 .empty{padding:48px 20px;text-align:center;color:var(--muted)}
@@ -198,7 +206,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   <div class="summary" id="summary"></div>
 
   <div class="filters">
-    <input type="search" id="q" placeholder="İsim, telefon, e-posta, ürün veya adres ara…" aria-label="Ara">
+    <input type="search" id="q" placeholder="İsim, telefon, e-posta, barkod, ürün veya adres ara…" aria-label="Ara">
     <select id="fKargo" aria-label="Kargo durumu filtresi"></select>
     <select id="fVideo" aria-label="Video durumu filtresi"></select>
     <select id="fDuzenli" aria-label="Düzenli çalışma filtresi"></select>
@@ -211,7 +219,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   <div class="tablebox">
     <table>
       <thead><tr>
-        <th>Influencer</th><th>Telefon / E-posta</th><th>Adres</th><th>Boy / Kilo / Beden</th><th>Gönderilen ürünler</th><th>Kargo</th><th>Video</th><th>Düzenli</th><th></th>
+        <th>Influencer</th><th>Telefon / E-posta</th><th>Adres</th><th>Boy / Kilo / Beden</th><th>Gönderilen ürünler</th><th>Kargo</th><th>Barkod</th><th>Video</th><th>Düzenli</th><th></th>
       </tr></thead>
       <tbody id="tbody"></tbody>
     </table>
@@ -251,6 +259,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
         <div class="f full"><label>Kargo durumu</label><div class="seg" id="seg-kargo"></div></div>
         <div class="f"><label for="i-firma">Kargo firması</label><input id="i-firma" name="firma" placeholder="Yurtiçi, Aras…" autocomplete="off"></div>
         <div class="f"><label for="i-takip">Takip no</label><input id="i-takip" name="takip" autocomplete="off"></div>
+        <div class="f full"><label for="i-barkod">Barkod no</label><input id="i-barkod" name="barkod" inputmode="text" placeholder="Kargo barkod numarası" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
       </fieldset>
     </div>
     <div>
@@ -265,6 +274,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   </form>
   <div class="sheet-foot">
     <button class="btn" type="button" id="arcBtn" hidden>Arşivle</button>
+    <button class="btn danger" type="button" id="delBtn" hidden>Sil</button>
     <span style="flex:1"></span>
     <button class="btn" type="button" id="cancelBtn">Vazgeç</button>
     <button class="btn primary" type="submit" form="form" id="saveBtn">Kaydet</button>
@@ -278,7 +288,7 @@ const API = (window.WES_CONFIG && window.WES_CONFIG.apiUrl) || "";
 const KEY_STORE = "wes-influencer-key";
 
 const KARGO = [
-  {v:"Gönderilmedi", c:"t-grey"}, {v:"Hazırlanıyor", c:"t-amber"}, {v:"Yolda", c:"t-blue"},
+  {v:"Gönderilmedi", c:"t-grey"}, {v:"Hazırlanıyor", c:"t-amber"}, {v:"Barkodu oluşturuldu", c:"t-violet"}, {v:"Yolda", c:"t-blue"},
   {v:"Teslim edildi", c:"t-green"}, {v:"İade / sorun", c:"t-red"},
 ];
 const VIDEO = [
@@ -288,7 +298,7 @@ const DUZENLI = [
   {v:"Değerlendiriliyor", c:"t-grey"}, {v:"Evet, düzenli", c:"t-green"}, {v:"Hayır", c:"t-red"},
 ];
 const BEDEN = ["","XS","S","M","L","XL","XXL","3XL","34","36","38","40","42","44","46"];
-const TEXT_FIELDS = ["ad","soyad","telefon","eposta","instagram","adres","boy","kilo","beden","urunler","firma","takip","notlar"];
+const TEXT_FIELDS = ["ad","soyad","telefon","eposta","instagram","adres","boy","kilo","beden","urunler","firma","takip","barkod","notlar"];
 
 const $ = id => document.getElementById(id);
 const find = (list,v) => list.find(o=>o.v===v) || list[0];
@@ -311,6 +321,12 @@ async function apiSave(item, islem){
   if(i>=0) rows[i]=j.item; else rows.unshift(j.item);
   sortRows(); render();
   return j.item;
+}
+async function apiDelete(id){
+  const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({key, action:"delete", item:{id}})});
+  const j = await r.json();
+  if(!j.ok){ if(j.error==="sifre"){ logout(); } throw new Error(j.error||"hata"); }
+  rows = rows.filter(x=>x.id!==id); render();
 }
 function sortRows(){ rows.sort((a,b)=>(+b.updatedAt||0)-(+a.updatedAt||0)); }
 
@@ -377,7 +393,7 @@ fillSeg($("seg-kargo"),"kargo",KARGO); fillSeg($("seg-video"),"video",VIDEO); fi
 // ---------- render ----------
 const STATS = [
   {k:"all", t:"Toplam influencer", f:()=>true},
-  {k:"bekleyen", t:"Gönderilmeyi bekleyen", f:r=>["Gönderilmedi","Hazırlanıyor"].includes(find(KARGO,r.kargo).v)},
+  {k:"bekleyen", t:"Gönderilmeyi bekleyen", f:r=>["Gönderilmedi","Hazırlanıyor","Barkodu oluşturuldu"].includes(find(KARGO,r.kargo).v)},
   {k:"yolda", t:"Kargoda", f:r=>r.kargo==="Yolda"},
   {k:"videoBek", t:"Video bekleniyor", f:r=>r.kargo==="Teslim edildi" && ["Video çekilmedi","Çekilecek"].includes(find(VIDEO,r.video).v)},
   {k:"duzenli", t:"Düzenli çalışılan", f:r=>r.duzenli==="Evet, düzenli"},
@@ -406,7 +422,7 @@ function filtered(){
     if(fk && find(KARGO,r.kargo).v!==fk) return false;
     if(fv && find(VIDEO,r.video).v!==fv) return false;
     if(fd && find(DUZENLI,r.duzenli).v!==fd) return false;
-    if(q && !norm([r.ad,r.soyad,r.telefon,r.eposta,r.instagram,r.adres,r.urunler,r.notlar,r.takip].join(" ")).includes(q)) return false;
+    if(q && !norm([r.ad,r.soyad,r.telefon,r.eposta,r.instagram,r.adres,r.urunler,r.notlar,r.takip,r.barkod].join(" ")).includes(q)) return false;
     return true;
   });
 }
@@ -437,6 +453,15 @@ function mailCell(r){
   const c=el("button","copy","kopyala"); c.type="button";
   c.onclick=async()=>{ try{ await navigator.clipboard.writeText(String(r.eposta).trim()); toast("E-posta kopyalandı"); }catch(e){ toast("Kopyalanamadı"); } };
   links.append(c);
+  return d;
+}
+function barcodeCell(r){
+  const v=String(r.barkod||"").trim();
+  if(!v) return el("div","sub","—");
+  const d=el("div","barcode"); d.append(el("b",null,v));
+  const c=el("button","copy","kopyala"); c.type="button";
+  c.onclick=async()=>{ try{ await navigator.clipboard.writeText(v); toast("Barkod kopyalandı"); }catch(e){ toast("Kopyalanamadı"); } };
+  d.append(c);
   return d;
 }
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -470,10 +495,11 @@ function render(){
     const c4=el("td"); c4.append(bodyStats(r));
     const c5=el("td"); c5.append(el("div","prod",r.urunler||"—"));
     const c6=el("td"); const st=el("div","stack"); st.append(statusSelect(r,"kargo",KARGO)); if(r.takip||r.firma) st.append(el("div","sub mono",[r.firma,r.takip].filter(Boolean).join(" · "))); c6.append(st);
+    const c6b=el("td"); c6b.append(barcodeCell(r));
     const c7=el("td"); c7.append(statusSelect(r,"video",VIDEO));
     const c8=el("td"); c8.append(statusSelect(r,"duzenli",DUZENLI));
     const c9=el("td"); const eb=el("button","rowbtn","Düzenle"); eb.type="button"; eb.onclick=()=>openSheet(r); c9.append(eb);
-    tr.append(c1,c2,c3,c4,c5,c6,c7,c8,c9); tb.append(tr);
+    tr.append(c1,c2,c3,c4,c5,c6,c6b,c7,c8,c9); tb.append(tr);
 
     const card=el("div","card"); const top=el("div","row");
     const nm=el("div"); nm.append(el("div","name",fullName)); if(r.instagram) nm.append(el("div","sub",r.instagram));
@@ -483,6 +509,7 @@ function render(){
     pills.append(statusSelect(r,"kargo",KARGO), statusSelect(r,"video",VIDEO), statusSelect(r,"duzenli",DUZENLI));
     const dl=document.createElement("dl");
     const add=(k,v)=>{ if(v==null||v==="") return; dl.append(el("dt",null,k)); const dd=el("dd"); v instanceof Node?dd.append(v):dd.textContent=v; dl.append(dd); };
+    add("Barkod", r.barkod?barcodeCell(r):"");
     add("Telefon", r.telefon?phoneCell(r):""); add("E-posta", r.eposta?mailCell(r):"");
     add("Ölçüler", [r.boy&&r.boy+" cm", r.kilo&&r.kilo+" kg", r.beden].filter(Boolean).join(" · "));
     add("Ürünler", r.urunler); add("Adres", r.adres); add("Kargo", [r.firma,r.takip].filter(Boolean).join(" · "));
@@ -500,11 +527,16 @@ function openSheet(r){
   form.reset();
   TEXT_FIELDS.forEach(k=>{ form.elements[k].value = r ? (r[k]??"") : ""; });
   setRadio("kargo", find(KARGO,r?.kargo).v); setRadio("video", find(VIDEO,r?.video).v); setRadio("duzenli", find(DUZENLI,r?.duzenli).v);
-  $("arcBtn").hidden = !r; $("arcBtn").textContent = r?.arsiv ? "Arşivden çıkar" : "Arşivle";
+  $("arcBtn").hidden = !r; $("delBtn").hidden = !r; disarmDel(); $("arcBtn").textContent = r?.arsiv ? "Arşivden çıkar" : "Arşivle";
   $("formErr").hidden=true;
   $("scrim").hidden=false; $("sheet").hidden=false;
   if(!r) setTimeout(()=>$("i-ad").focus(),30);
 }
+// Barkod girilince kargo durumu henüz gönderim öncesindeyse "Barkodu oluşturuldu" seçilir.
+$("i-barkod").addEventListener("input",e=>{
+  const cur=form.querySelector('input[name="kargo"]:checked')?.value;
+  if(e.target.value.trim() && ["Gönderilmedi","Hazırlanıyor"].includes(cur)) setRadio("kargo","Barkodu oluşturuldu");
+});
 function closeSheet(){ $("scrim").hidden=true; $("sheet").hidden=true; editingId=null; }
 $("addBtn").onclick=()=>openSheet(null);
 $("closeBtn").onclick=closeSheet; $("cancelBtn").onclick=closeSheet; $("scrim").onclick=closeSheet;
@@ -524,14 +556,29 @@ form.addEventListener("submit", async e=>{
   $("saveBtn").disabled=true; $("saveBtn").textContent="Kaydediliyor…";
   try{
     const saved = await apiSave(item, editingId?"duzenlendi":"eklendi");
-    // Apps Script kodu henüz güncellenmediyse e-posta sütunu yoktur; kullanıcıyı uyar.
-    if(item.eposta && !Object.prototype.hasOwnProperty.call(saved,"eposta")){ showErr("Kayıt kaydedildi ama e-posta tabloya yazılmadı: Google Apps Script kodunun güncellenmesi gerekiyor."); return; }
+    // Apps Script kodu henüz güncellenmediyse yeni sütunlar yoktur; kullanıcıyı uyar.
+    const missing=[["eposta","e-posta"],["barkod","barkod"]].filter(([f])=>item[f] && !Object.prototype.hasOwnProperty.call(saved,f)).map(x=>x[1]);
+    if(missing.length){ showErr("Kayıt kaydedildi ama "+missing.join(" ve ")+" tabloya yazılmadı: Google Apps Script kodunun güncellenmesi gerekiyor."); return; }
     toast(editingId?"Kaydedildi":"Eklendi"); closeSheet();
   }
   catch(err){ showErr(errText(err)); }
   finally{ $("saveBtn").disabled=false; $("saveBtn").textContent="Kaydet"; }
 });
-// Kayıtlar hiç silinmez: "Arşivle" sadece ana listeden kaldırır.
+// "Arşivle" kaydı ana listeden kaldırır, geri alınabilir. "Sil" kaydı tablodan tamamen çıkarır
+// (önceki hâli yine de "Gecmis" sayfasına yazılır). Yanlışlıkla silmemek için iki kez basılır.
+let delArmT=null;
+function disarmDel(){ clearTimeout(delArmT); const b=$("delBtn"); b.classList.remove("armed"); b.textContent="Sil"; b.disabled=false; }
+$("delBtn").onclick=async ()=>{
+  const b=$("delBtn"), r=rows.find(x=>x.id===editingId); if(!r) return;
+  if(!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent="Silmek için tekrar bas";
+    delArmT=setTimeout(disarmDel,4000); return;
+  }
+  clearTimeout(delArmT); b.disabled=true; b.textContent="Siliniyor…";
+  try{ await apiDelete(r.id); toast("Kayıt silindi"); closeSheet(); }
+  catch(err){ showErr(errText(err)); }
+  finally{ disarmDel(); }
+};
 $("arcBtn").onclick=async ()=>{
   const r=rows.find(x=>x.id===editingId); if(!r) return;
   try{ await apiSave({id:r.id, arsiv:!r.arsiv}, r.arsiv?"arşivden çıkarıldı":"arşivlendi"); toast(r.arsiv?"Arşivden çıkarıldı":"Arşive taşındı"); closeSheet(); }
@@ -540,6 +587,7 @@ $("arcBtn").onclick=async ()=>{
 function showErr(m){ $("formErr").textContent=m; $("formErr").hidden=false; }
 function errText(e){
   if(e?.message==="sifre") return "Şifre geçersiz. Tekrar giriş yapın.";
+  if(e?.message==="istek") return "Sunucu kodu eski: Google Apps Script'in güncellenmesi gerekiyor.";
   if(e?.message==="bulunamadi") return "Bu kayıt tabloda bulunamadı. “Yenile”ye basın.";
   return "Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.";
 }

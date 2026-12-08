@@ -3,7 +3,8 @@
  * Google E-Tablo arka ucu. Bu kodu tablonun Uzantılar > Apps Script bölümüne yapıştırın.
  *
  * - Kayıtlar "Influencerlar" sayfasında, her influencer bir satır.
- * - Hiçbir satır silinmez: sayfa sadece ekler, günceller veya "Arşivde" işaretler.
+ * - Sayfa ekler, günceller, "Arşivde" işaretler veya siler.
+ * - Silinen kaydın son hâli de "Gecmis" sayfasına yazılır.
  * - Her değişiklikten önceki hâl "Gecmis" sayfasına yazılır.
  * - Ekip şifresi "Ayarlar" sayfasının B1 hücresindedir; oradan değiştirilebilir.
  */
@@ -14,9 +15,9 @@ const SET_NAME = 'Ayarlar';
 const DEFAULT_PASSWORD = 'atewes4465';
 
 const FIELDS = ['id', 'ad', 'soyad', 'telefon', 'instagram', 'adres', 'boy', 'kilo', 'beden', 'urunler',
-  'kargo', 'firma', 'takip', 'video', 'duzenli', 'notlar', 'arsiv', 'createdAt', 'updatedAt', 'eposta'];
+  'kargo', 'firma', 'takip', 'video', 'duzenli', 'notlar', 'arsiv', 'createdAt', 'updatedAt', 'eposta', 'barkod'];
 const HEADERS = ['ID', 'Ad', 'Soyad', 'Telefon', 'Instagram', 'Adres', 'Boy (cm)', 'Kilo (kg)', 'Beden', 'Gönderilen ürünler',
-  'Kargo durumu', 'Kargo firması', 'Takip no', 'Video durumu', 'Düzenli çalışma', 'Notlar', 'Arşivde', 'Eklenme', 'Son güncelleme', 'E-posta'];
+  'Kargo durumu', 'Kargo firması', 'Takip no', 'Video durumu', 'Düzenli çalışma', 'Notlar', 'Arşivde', 'Eklenme', 'Son güncelleme', 'E-posta', 'Barkod no'];
 const EDITABLE = FIELDS.filter(f => !['id', 'createdAt', 'updatedAt'].includes(f));
 // Not: yeni alanlar her zaman sona eklenir, böylece mevcut sütunlar kaymaz.
 
@@ -25,8 +26,34 @@ function ensureHeaders_(sh) {
   if (sh.getMaxColumns() < HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEADERS.length - sh.getMaxColumns());
   const cur = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
   HEADERS.forEach((h, i) => {
-    if (!cur[i]) sh.getRange(1, i + 1).setValue(h).setFontWeight('bold').setBackground('#dfeae5');
+    if (cur[i]) return;
+    sh.getRange(1, i + 1).setValue(h).setFontWeight('bold').setBackground('#dfeae5');
+    // Uzun barkod numaraları sayıya çevrilip bozulmasın diye yeni sütun metin biçiminde
+    if (sh.getMaxRows() > 1) sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
   });
+}
+
+/** E-posta ve barkod hücrelerini metin biçiminde tutar (baştaki 0 ve uzun numaralar korunur). */
+function textTail_(sh, rowNum) {
+  const c = FIELDS.indexOf('eposta') + 1;
+  sh.getRange(rowNum, c, 1, FIELDS.length - c + 1).setNumberFormat('@');
+}
+
+/**
+ * TÜM KAYITLARI SİLER: Influencerlar ve Gecmis sayfalarındaki bütün satırlar.
+ * Başlıklar ve Ayarlar (ekip şifresi) kalır. Geri alınamaz.
+ * Apps Script'te üstteki listeden bu fonksiyonu seçip bir kez "Çalıştır"a basın.
+ */
+function tumVerileriSil() {
+  const ss = SpreadsheetApp.getActive();
+  [SHEET_NAME, HIST_NAME].forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return;
+    const last = sh.getLastRow();
+    if (last > 1) sh.deleteRows(2, last - 1);
+  });
+  const sh = ss.getSheetByName(SHEET_NAME);
+  if (sh) ensureHeaders_(sh);
 }
 
 /** Tabloyu ilk kez hazırlar. Apps Script'te bir kez "Çalıştır" ile çalıştırın. */
@@ -108,6 +135,16 @@ function doPost(e) {
     const item = body.item || {};
     const now = new Date();
 
+    if (body.action === 'delete') {
+      const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
+      const idx = ids.indexOf(String(item.id || ''));
+      if (!item.id || idx === -1) return json_({ ok: false, error: 'bulunamadi' });
+      const rowNum = idx + 2;
+      const old = sh.getRange(rowNum, 1, 1, FIELDS.length).getValues()[0];
+      hist.appendRow([now, item.id, 'silindi', JSON.stringify(rowToObj_(old))]);
+      sh.deleteRow(rowNum);
+      return json_({ ok: true, id: String(item.id) });
+    }
     if (body.action !== 'save') return json_({ ok: false, error: 'istek' });
 
     if (item.id) {
@@ -127,6 +164,7 @@ function doPost(e) {
         }
       });
       next[FIELDS.indexOf('updatedAt')] = now;
+      textTail_(sh, rowNum);
       range.setValues([next]);
       return json_({ ok: true, item: rowToObj_(next) });
     }
@@ -141,6 +179,7 @@ function doPost(e) {
     if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 100);
     sh.getRange(r, 1, 1, 17).setNumberFormat('@');
     sh.getRange(r, 18, 1, 2).setNumberFormat('dd.mm.yyyy hh:mm');
+    textTail_(sh, r);
     sh.getRange(r, 20, 1, 1).setNumberFormat('@');
     sh.getRange(r, 1, 1, FIELDS.length).setValues([row]);
     hist.appendRow([now, row[0], 'eklendi', '']);
