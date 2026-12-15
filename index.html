@@ -114,6 +114,10 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)
 .barcode{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .barcode b{font-family:var(--f-mono);font-weight:500;font-size:16px;letter-spacing:.04em;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;font-variant-numeric:tabular-nums;user-select:all}
 .barcode .copy{padding-left:0}
+.bc-row{display:flex;gap:6px;align-items:stretch}
+.bsize{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-mono);font-weight:700;font-size:16px;line-height:1;background:var(--violet-bg);color:var(--violet-fg);border:1px solid var(--line);border-radius:6px;padding:3px 9px;white-space:nowrap}
+.bsize small{font-family:var(--f-sans,inherit);font-weight:500;font-size:9px;letter-spacing:.06em;opacity:.8;margin-bottom:2px}
+.lb .bsize{font-size:22px}
 .tablebox .mail{white-space:nowrap;max-width:none}
 
 .empty{padding:48px 20px;text-align:center;color:var(--muted)}
@@ -247,7 +251,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   <div class="tablebox">
     <table>
       <thead><tr>
-        <th>Alıcı kartı</th><th>Influencer</th><th>Barkod</th><th>Ürünler / beden</th><th>Kargo</th><th>Video</th><th>Düzenli</th><th></th>
+        <th>Alıcı kartı</th><th>Influencer</th><th>Barkod / beden</th><th>Ürünler / beden</th><th>Kargo</th><th>Video</th><th>Düzenli</th><th></th>
       </tr></thead>
       <tbody id="tbody"></tbody>
     </table>
@@ -276,7 +280,8 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
     </div>
     <div>
       <fieldset>
-        <div class="f full"><label for="i-barkod">Barkod no</label><input id="i-barkod" name="barkod" inputmode="text" placeholder="Kargo barkod numarası" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="f"><label for="i-barkod">Barkod no</label><input id="i-barkod" name="barkod" inputmode="text" placeholder="Kargo barkod numarası" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="f"><label for="i-beden">Beden</label><select id="i-beden" name="beden"></select></div>
         <div class="f"><label for="i-ad">Ad</label><input id="i-ad" name="ad" autocomplete="off" placeholder="Fotoğraftan okunur"></div>
         <div class="f"><label for="i-soyad">Soyad</label><input id="i-soyad" name="soyad" autocomplete="off"></div>
         <div class="f full"><label for="i-instagram">Instagram</label><input id="i-instagram" name="instagram" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none"></div>
@@ -304,7 +309,6 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
         <div class="f full"><label for="i-adres">Adres</label><textarea id="i-adres" name="adres"></textarea></div>
         <div class="f"><label for="i-boy">Boy (cm)</label><input id="i-boy" name="boy" inputmode="numeric"></div>
         <div class="f"><label for="i-kilo">Kilo (kg)</label><input id="i-kilo" name="kilo" inputmode="numeric"></div>
-        <div class="f"><label for="i-beden">Kendi bedeni</label><select id="i-beden" name="beden"></select></div>
         <div class="f"><label for="i-firma">Kargo firması</label><input id="i-firma" name="firma" autocomplete="off"></div>
         <div class="f full"><label for="i-takip">Takip no</label><input id="i-takip" name="takip" autocomplete="off"></div>
       </fieldset>
@@ -498,12 +502,15 @@ function mailCell(r){
   return d;
 }
 function barcodeCell(r){
-  const v=String(r.barkod||"").trim();
-  if(!v) return el("div","sub","—");
-  const d=el("div","barcode"); d.append(el("b",null,v));
-  const c=el("button","copy","kopyala"); c.type="button";
-  c.onclick=async()=>{ try{ await navigator.clipboard.writeText(v); toast("Barkod kopyalandı"); }catch(e){ toast("Kopyalanamadı"); } };
-  d.append(c);
+  const v=String(r.barkod||"").trim(), bd=String(r.beden||"").trim();
+  if(!v && !bd) return el("div","sub","—");
+  const d=el("div","barcode"); const row=el("div","bc-row");
+  if(v) row.append(el("b",null,v));
+  if(bd){ const z=el("span","bsize"); z.append(el("small",null,"BEDEN"), document.createTextNode(bd)); row.append(z); }
+  d.append(row);
+  if(v){ const c=el("button","copy","kopyala"); c.type="button";
+    c.onclick=async()=>{ try{ await navigator.clipboard.writeText(v); toast("Barkod kopyalandı"); }catch(e){ toast("Kopyalanamadı"); } };
+    d.append(c); }
   return d;
 }
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -549,7 +556,7 @@ function openLightbox(r){
   const top=el("div","lb-top"); const t=el("div"); t.append(el("div","name",displayName(r))); if(r.instagram) t.append(el("div","sub",r.instagram));
   const x=el("button","btn","Kapat"); x.type="button"; x.onclick=closeLightbox; top.append(t,x);
   box.append(top);
-  if(r.barkod) box.append(barcodeCell(r));
+  if(r.barkod||r.beden) box.append(barcodeCell(r));
   const img=document.createElement("img"); img.alt="Alıcı kartı"; img.src=r.fotoKucuk||""; box.append(img);
   if(r.foto) getPhoto(r.id).then(d=>{ img.src=d; }).catch(()=>toast("Büyük fotoğraf yüklenemedi"));
   $("lb").hidden=false;
@@ -584,7 +591,7 @@ function render(){
 
     const card=el("div","card"); const head=el("div","head");
     const nm=el("div"); nm.append(el("div","name",displayName(r))); if(r.instagram) nm.append(el("div","sub",r.instagram));
-    if(r.barkod){ const bc=barcodeCell(r); bc.style.marginTop="6px"; nm.append(bc); }
+    if(r.barkod||r.beden){ const bc=barcodeCell(r); bc.style.marginTop="6px"; nm.append(bc); }
     const eb2=el("button","rowbtn","Düzenle"); eb2.type="button"; eb2.onclick=()=>openSheet(r);
     head.append(thumbEl(r),nm,eb2);
     const pills=el("div","body-stats"); pills.style.gap="8px";
