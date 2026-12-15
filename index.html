@@ -81,7 +81,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .notice{margin-top:16px;padding:10px 14px;border-radius:8px;background:var(--amber-bg);color:var(--amber-fg);font-size:14px}
 
 .tablebox{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:1100px}
+table{width:100%;border-collapse:collapse;min-width:960px}
 th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
 tr:last-child td{border-bottom:none}
@@ -118,6 +118,34 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)
 
 .empty{padding:48px 20px;text-align:center;color:var(--muted)}
 .empty h2{font-family:var(--f-display);color:var(--fg);font-size:20px;margin:0 0 6px}
+
+/* alıcı kartı fotoğrafı */
+.thumb{display:block;width:66px;height:86px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:zoom-in;padding:0}
+.thumb.none{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;cursor:default;text-align:center}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--fg)}
+.drop b{color:var(--fg);font-size:15px}
+.drop img{max-width:100%;max-height:360px;border-radius:8px;border:1px solid var(--line)}
+.photo-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ocr{font-size:12px;color:var(--muted)}
+.prows{display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 92px 38px;gap:8px}
+.prow input,.prow select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%;min-width:0}
+.prow button{border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;color:var(--muted);font-size:16px}
+.addp{align-self:flex-start;border:1px dashed var(--line);background:none;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--accent)}
+details.more{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px}
+details.more[open] summary{margin-bottom:14px}
+.plist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.plist li{display:flex;gap:8px;align-items:baseline}
+.plist li span{min-width:30px;text-align:center;font-family:var(--f-mono);font-size:12px;background:var(--surface-2);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.card .head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+/* büyük görünüm: kargocuya atılacak ekran görüntüsü */
+.lb{position:fixed;inset:0;z-index:40;background:rgba(10,15,12,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.lb-in{background:var(--surface);border-radius:14px;max-width:min(560px,100%);max-height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lb-in img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.lb .barcode b{font-size:22px}
 
 /* cards on phones */
 .cards{display:none;flex-direction:column;gap:10px;margin-top:14px}
@@ -206,7 +234,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   <div class="summary" id="summary"></div>
 
   <div class="filters">
-    <input type="search" id="q" placeholder="İsim, telefon, e-posta, barkod, ürün veya adres ara…" aria-label="Ara">
+    <input type="search" id="q" placeholder="İsim, barkod, ürün, telefon veya adres ara…" aria-label="Ara">
     <select id="fKargo" aria-label="Kargo durumu filtresi"></select>
     <select id="fVideo" aria-label="Video durumu filtresi"></select>
     <select id="fDuzenli" aria-label="Düzenli çalışma filtresi"></select>
@@ -219,7 +247,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   <div class="tablebox">
     <table>
       <thead><tr>
-        <th>Influencer</th><th>Telefon / E-posta</th><th>Adres</th><th>Boy / Kilo / Beden</th><th>Gönderilen ürünler</th><th>Kargo</th><th>Barkod</th><th>Video</th><th>Düzenli</th><th></th>
+        <th>Alıcı kartı</th><th>Influencer</th><th>Barkod</th><th>Ürünler / beden</th><th>Kargo</th><th>Video</th><th>Düzenli</th><th></th>
       </tr></thead>
       <tbody id="tbody"></tbody>
     </table>
@@ -234,42 +262,53 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   <div class="sheet-head"><h2 id="sheetTitle">Yeni influencer</h2><button class="btn" type="button" id="closeBtn">Kapat</button></div>
   <form id="form" class="sheet-body" novalidate>
     <div>
-      <legend>Kişi bilgileri</legend>
-      <fieldset>
-        <div class="f"><label for="i-ad">Ad <i>*</i></label><input id="i-ad" name="ad" autocomplete="off" required></div>
-        <div class="f"><label for="i-soyad">Soyad</label><input id="i-soyad" name="soyad" autocomplete="off"></div>
-        <div class="f"><label for="i-telefon">Telefon</label><input id="i-telefon" name="telefon" type="tel" placeholder="05xx xxx xx xx" autocomplete="off"></div>
-        <div class="f"><label for="i-instagram">Instagram / hesap</label><input id="i-instagram" name="instagram" placeholder="@kullaniciadi" autocomplete="off"></div>
-        <div class="f full"><label for="i-eposta">E-posta</label><input id="i-eposta" name="eposta" type="email" inputmode="email" placeholder="ornek@mail.com" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
-        <div class="f full"><label for="i-adres">Adres</label><textarea id="i-adres" name="adres" placeholder="Mahalle, sokak, no, ilçe / il"></textarea></div>
-      </fieldset>
+      <legend>Alıcı kartı</legend>
+      <input type="file" id="fotoInput" accept="image/*" hidden>
+      <div class="drop" id="drop" role="button" tabindex="0">
+        <div id="dropEmpty"><b>Kargo alıcı kartının fotoğrafını ekle</b><br>Dokun / sürükle bırak / yapıştır (⌘V)</div>
+        <img id="fotoPrev" alt="Alıcı kartı" hidden>
+      </div>
+      <div class="photo-actions" id="fotoActs" hidden>
+        <button class="rowbtn" type="button" id="fotoChange">Fotoğrafı değiştir</button>
+        <button class="rowbtn" type="button" id="fotoRemove">Kaldır</button>
+      </div>
+      <div class="ocr" id="ocrMsg" hidden></div>
     </div>
     <div>
-      <legend>Manken ölçüleri</legend>
-      <fieldset class="f3">
-        <div class="f"><label for="i-boy">Boy (cm)</label><input id="i-boy" name="boy" inputmode="numeric" placeholder="170"></div>
-        <div class="f"><label for="i-kilo">Kilo (kg)</label><input id="i-kilo" name="kilo" inputmode="numeric" placeholder="55"></div>
-        <div class="f"><label for="i-beden">Beden</label><select id="i-beden" name="beden"></select></div>
-      </fieldset>
-    </div>
-    <div>
-      <legend>Gönderim</legend>
       <fieldset>
-        <div class="f full"><label for="i-urunler">Gönderilen ürünler</label><textarea id="i-urunler" name="urunler" placeholder="Her satıra bir ürün: Siyah keten gömlek – M"></textarea></div>
-        <div class="f full"><label>Kargo durumu</label><div class="seg" id="seg-kargo"></div></div>
-        <div class="f"><label for="i-firma">Kargo firması</label><input id="i-firma" name="firma" placeholder="Yurtiçi, Aras…" autocomplete="off"></div>
-        <div class="f"><label for="i-takip">Takip no</label><input id="i-takip" name="takip" autocomplete="off"></div>
         <div class="f full"><label for="i-barkod">Barkod no</label><input id="i-barkod" name="barkod" inputmode="text" placeholder="Kargo barkod numarası" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+        <div class="f"><label for="i-ad">Ad</label><input id="i-ad" name="ad" autocomplete="off" placeholder="Fotoğraftan okunur"></div>
+        <div class="f"><label for="i-soyad">Soyad</label><input id="i-soyad" name="soyad" autocomplete="off"></div>
+        <div class="f full"><label for="i-instagram">Instagram</label><input id="i-instagram" name="instagram" placeholder="@kullaniciadi" autocomplete="off" autocapitalize="none"></div>
       </fieldset>
     </div>
     <div>
-      <legend>İçerik ve işbirliği</legend>
+      <legend>Gönderilen ürünler</legend>
+      <div class="prows" id="prows"></div>
+      <datalist id="prodList"></datalist>
+      <button class="addp" type="button" id="addProd" style="margin-top:8px">+ Ürün ekle</button>
+    </div>
+    <div>
       <fieldset>
+        <div class="f full"><label>Kargo durumu</label><div class="seg" id="seg-kargo"></div></div>
         <div class="f full"><label>Video durumu</label><div class="seg" id="seg-video"></div></div>
         <div class="f full"><label>Düzenli çalışılacak mı?</label><div class="seg" id="seg-duzenli"></div></div>
         <div class="f full"><label for="i-notlar">Notlar</label><textarea id="i-notlar" name="notlar" placeholder="Anlaşma detayı, video teslim tarihi, link…"></textarea></div>
       </fieldset>
     </div>
+    <details class="more" id="more">
+      <summary>Diğer bilgiler (isteğe bağlı)</summary>
+      <fieldset>
+        <div class="f"><label for="i-telefon">Telefon</label><input id="i-telefon" name="telefon" type="tel" autocomplete="off"></div>
+        <div class="f"><label for="i-eposta">E-posta</label><input id="i-eposta" name="eposta" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <div class="f full"><label for="i-adres">Adres</label><textarea id="i-adres" name="adres"></textarea></div>
+        <div class="f"><label for="i-boy">Boy (cm)</label><input id="i-boy" name="boy" inputmode="numeric"></div>
+        <div class="f"><label for="i-kilo">Kilo (kg)</label><input id="i-kilo" name="kilo" inputmode="numeric"></div>
+        <div class="f"><label for="i-beden">Kendi bedeni</label><select id="i-beden" name="beden"></select></div>
+        <div class="f"><label for="i-firma">Kargo firması</label><input id="i-firma" name="firma" autocomplete="off"></div>
+        <div class="f full"><label for="i-takip">Takip no</label><input id="i-takip" name="takip" autocomplete="off"></div>
+      </fieldset>
+    </details>
     <div class="err" id="formErr" hidden></div>
   </form>
   <div class="sheet-foot">
@@ -280,6 +319,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
     <button class="btn primary" type="submit" form="form" id="saveBtn">Kaydet</button>
   </div>
 </aside>
+<div class="lb" id="lb" hidden><div class="lb-in" id="lbIn"></div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="config.js"></script>
@@ -298,10 +338,12 @@ const DUZENLI = [
   {v:"Değerlendiriliyor", c:"t-grey"}, {v:"Evet, düzenli", c:"t-green"}, {v:"Hayır", c:"t-red"},
 ];
 const BEDEN = ["","XS","S","M","L","XL","XXL","3XL","34","36","38","40","42","44","46"];
-const TEXT_FIELDS = ["ad","soyad","telefon","eposta","instagram","adres","boy","kilo","beden","urunler","firma","takip","barkod","notlar"];
+const TEXT_FIELDS = ["ad","soyad","telefon","eposta","instagram","adres","boy","kilo","beden","firma","takip","barkod","notlar"];
+const URUN_BEDEN = ["","XS","S","M","L","XL","XXL","3XL","Standart"];
 
 const $ = id => document.getElementById(id);
 const find = (list,v) => list.find(o=>o.v===v) || list[0];
+let fotoNew = null, fotoKucukNew = "", fotoRemoved = false;
 let rows = [], key = "", editingId = null, statFilter = null, lastSync = 0, busy = false;
 
 function getKey(){ try{ return localStorage.getItem(KEY_STORE)||""; }catch(e){ return ""; } }
@@ -422,7 +464,7 @@ function filtered(){
     if(fk && find(KARGO,r.kargo).v!==fk) return false;
     if(fv && find(VIDEO,r.video).v!==fv) return false;
     if(fd && find(DUZENLI,r.duzenli).v!==fd) return false;
-    if(q && !norm([r.ad,r.soyad,r.telefon,r.eposta,r.instagram,r.adres,r.urunler,r.notlar,r.takip,r.barkod].join(" ")).includes(q)) return false;
+    if(q && !norm([r.ad,r.soyad,r.barkod,r.telefon,r.eposta,r.instagram,r.adres,r.urunler,r.notlar,r.takip,r.barkod].join(" ")).includes(q)) return false;
     return true;
   });
 }
@@ -473,6 +515,48 @@ function bodyStats(r){
   if(!d.children.length) d.append(el("span",null,"—"));
   return d;
 }
+// ---------- fotoğraf ----------
+const photoCache = {};
+function getPhoto(id){
+  if(!photoCache[id]) photoCache[id] = fetch(API+"?key="+encodeURIComponent(key)+"&foto="+encodeURIComponent(id)+"&t="+Date.now())
+    .then(r=>r.json()).then(j=>{ if(!j.ok||!j.data) throw 0; return j.data; })
+    .catch(e=>{ delete photoCache[id]; throw e; });
+  return photoCache[id];
+}
+function thumbEl(r){
+  if(!r.fotoKucuk) return el("div","thumb none","Fotoğraf yok");
+  const b=document.createElement("button"); b.type="button"; b.className="thumb"; b.setAttribute("aria-label","Alıcı kartını büyüt");
+  b.style.background=`center top / cover no-repeat url("${r.fotoKucuk}")`;
+  b.onclick=()=>openLightbox(r);
+  return b;
+}
+function displayName(r){ return [r.ad,r.soyad].filter(Boolean).join(" ") || (r.barkod?"Barkod "+r.barkod:"(isimsiz)"); }
+function parseProducts(t){
+  return String(t||"").split("\n").map(x=>x.trim()).filter(Boolean).map(line=>{
+    const m=line.match(/^(.*?)\s+[–—-]\s+([^–—-]+)$/);
+    return m && URUN_BEDEN.includes(m[2].trim()) ? {ad:m[1].trim(), beden:m[2].trim()} : {ad:line, beden:""};
+  });
+}
+function productList(r){
+  const ps=parseProducts(r.urunler);
+  if(!ps.length) return el("div","sub","—");
+  const ul=el("ul","plist");
+  ps.forEach(p=>{ const li=el("li"); if(p.beden) li.append(el("span",null,p.beden)); li.append(el("div",null,p.ad)); ul.append(li); });
+  return ul;
+}
+function openLightbox(r){
+  const box=$("lbIn"); box.innerHTML="";
+  const top=el("div","lb-top"); const t=el("div"); t.append(el("div","name",displayName(r))); if(r.instagram) t.append(el("div","sub",r.instagram));
+  const x=el("button","btn","Kapat"); x.type="button"; x.onclick=closeLightbox; top.append(t,x);
+  box.append(top);
+  if(r.barkod) box.append(barcodeCell(r));
+  const img=document.createElement("img"); img.alt="Alıcı kartı"; img.src=r.fotoKucuk||""; box.append(img);
+  if(r.foto) getPhoto(r.id).then(d=>{ img.src=d; }).catch(()=>toast("Büyük fotoğraf yüklenemedi"));
+  $("lb").hidden=false;
+}
+function closeLightbox(){ $("lb").hidden=true; $("lbIn").innerHTML=""; }
+$("lb").addEventListener("click",e=>{ if(e.target.id==="lb") closeLightbox(); });
+
 function render(){
   renderSummary();
   const list=filtered();
@@ -481,39 +565,31 @@ function render(){
   if(!list.length){
     empty.hidden=false; empty.innerHTML="";
     empty.append(el("h2",null, rows.length?"Bu filtreye uyan kayıt yok":"Henüz influencer eklenmedi"),
-      el("p",null, rows.length?"Aramayı veya filtreleri temizleyin.":"“+ Yeni influencer” ile ilk kişiyi ekleyin. Kayıtlar Wes Google E-Tablosuna yazılır."));
+      el("p",null, rows.length?"Aramayı veya filtreleri temizleyin.":"“+ Yeni influencer” ile alıcı kartının fotoğrafını, barkodu ve ürünleri ekleyin."));
     const ec=empty.cloneNode(true); ec.className="card empty"; cards.append(ec);
     return;
   }
   empty.hidden=true;
   list.forEach(r=>{
-    const fullName=[r.ad,r.soyad].filter(Boolean).join(" ")||"(isimsiz)";
     const tr=document.createElement("tr");
-    const c1=el("td"); c1.append(el("div","name",fullName)); if(r.instagram) c1.append(el("div","sub",r.instagram));
-    const c2=el("td"); const pc=el("div","stack"); if(r.telefon||!r.eposta) pc.append(phoneCell(r)); if(r.eposta) pc.append(mailCell(r)); c2.append(pc);
-    const c3=el("td"); c3.append(el("div","addr",r.adres||"—"));
-    const c4=el("td"); c4.append(bodyStats(r));
-    const c5=el("td"); c5.append(el("div","prod",r.urunler||"—"));
-    const c6=el("td"); const st=el("div","stack"); st.append(statusSelect(r,"kargo",KARGO)); if(r.takip||r.firma) st.append(el("div","sub mono",[r.firma,r.takip].filter(Boolean).join(" · "))); c6.append(st);
-    const c6b=el("td"); c6b.append(barcodeCell(r));
-    const c7=el("td"); c7.append(statusSelect(r,"video",VIDEO));
-    const c8=el("td"); c8.append(statusSelect(r,"duzenli",DUZENLI));
-    const c9=el("td"); const eb=el("button","rowbtn","Düzenle"); eb.type="button"; eb.onclick=()=>openSheet(r); c9.append(eb);
-    tr.append(c1,c2,c3,c4,c5,c6,c6b,c7,c8,c9); tb.append(tr);
+    const c0=el("td"); c0.append(thumbEl(r));
+    const c1=el("td"); c1.append(el("div","name",displayName(r))); if(r.instagram) c1.append(el("div","sub",r.instagram));
+    const c2=el("td"); c2.append(barcodeCell(r));
+    const c3=el("td"); c3.append(productList(r));
+    const c4=el("td"); const st=el("div","stack"); st.append(statusSelect(r,"kargo",KARGO)); if(r.takip||r.firma) st.append(el("div","sub mono",[r.firma,r.takip].filter(Boolean).join(" · "))); c4.append(st);
+    const c5=el("td"); c5.append(statusSelect(r,"video",VIDEO));
+    const c6=el("td"); c6.append(statusSelect(r,"duzenli",DUZENLI));
+    const c7=el("td"); const eb=el("button","rowbtn","Düzenle"); eb.type="button"; eb.onclick=()=>openSheet(r); c7.append(eb);
+    tr.append(c0,c1,c2,c3,c4,c5,c6,c7); tb.append(tr);
 
-    const card=el("div","card"); const top=el("div","row");
-    const nm=el("div"); nm.append(el("div","name",fullName)); if(r.instagram) nm.append(el("div","sub",r.instagram));
+    const card=el("div","card"); const head=el("div","head");
+    const nm=el("div"); nm.append(el("div","name",displayName(r))); if(r.instagram) nm.append(el("div","sub",r.instagram));
+    if(r.barkod){ const bc=barcodeCell(r); bc.style.marginTop="6px"; nm.append(bc); }
     const eb2=el("button","rowbtn","Düzenle"); eb2.type="button"; eb2.onclick=()=>openSheet(r);
-    top.append(nm,eb2);
+    head.append(thumbEl(r),nm,eb2);
     const pills=el("div","body-stats"); pills.style.gap="8px";
     pills.append(statusSelect(r,"kargo",KARGO), statusSelect(r,"video",VIDEO), statusSelect(r,"duzenli",DUZENLI));
-    const dl=document.createElement("dl");
-    const add=(k,v)=>{ if(v==null||v==="") return; dl.append(el("dt",null,k)); const dd=el("dd"); v instanceof Node?dd.append(v):dd.textContent=v; dl.append(dd); };
-    add("Barkod", r.barkod?barcodeCell(r):"");
-    add("Telefon", r.telefon?phoneCell(r):""); add("E-posta", r.eposta?mailCell(r):"");
-    add("Ölçüler", [r.boy&&r.boy+" cm", r.kilo&&r.kilo+" kg", r.beden].filter(Boolean).join(" · "));
-    add("Ürünler", r.urunler); add("Adres", r.adres); add("Kargo", [r.firma,r.takip].filter(Boolean).join(" · "));
-    card.append(top,pills,dl); cards.append(card);
+    card.append(head,pills,productList(r)); cards.append(card);
   });
 }
 ["q","fKargo","fVideo","fDuzenli","fArsiv"].forEach(id=>$(id).addEventListener("input",render));
@@ -521,16 +597,126 @@ function render(){
 // ---------- sheet ----------
 const form=$("form");
 function setRadio(name,v){ const i=[...form.querySelectorAll(`input[name="${name}"]`)].find(x=>x.value===v); if(i) i.checked=true; }
+// ---------- ürün satırları ----------
+function addProdRow(p){
+  const row=el("div","prow");
+  const i=document.createElement("input"); i.placeholder="Ürün adı"; i.setAttribute("list","prodList"); i.value=p?.ad||""; i.setAttribute("aria-label","Ürün adı");
+  const s=document.createElement("select"); s.setAttribute("aria-label","Beden"); URUN_BEDEN.forEach(b=>s.append(new Option(b||"Beden",b))); s.value=p?.beden||"";
+  const x=document.createElement("button"); x.type="button"; x.textContent="×"; x.setAttribute("aria-label","Ürünü kaldır");
+  x.onclick=()=>{ row.remove(); if(!$("prows").children.length) addProdRow(); };
+  row.append(i,s,x); $("prows").append(row);
+  return i;
+}
+$("addProd").onclick=()=>addProdRow().focus();
+function readProducts(){
+  return [...$("prows").children].map(r=>{ const n=r.querySelector("input").value.trim(), b=r.querySelector("select").value; return n ? (b? n+" – "+b : n) : ""; }).filter(Boolean).join("\n");
+}
+function fillProdList(){
+  const names=new Set(); rows.forEach(r=>parseProducts(r.urunler).forEach(p=>names.add(p.ad)));
+  const dl=$("prodList"); dl.innerHTML=""; [...names].sort((a,b)=>a.localeCompare(b,"tr")).forEach(n=>dl.append(new Option(n)));
+}
+
+// ---------- fotoğraf ekleme ----------
+async function loadImage(file){
+  const url=URL.createObjectURL(file); const img=new Image(); img.src=url;
+  try{ await img.decode(); } finally { setTimeout(()=>URL.revokeObjectURL(url),1000); }
+  return img;
+}
+function shrink(img,max,q){
+  const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc);
+  const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",q);
+}
+function showPhoto(src){
+  $("fotoPrev").hidden=!src; if(src) $("fotoPrev").src=src; else $("fotoPrev").removeAttribute("src");
+  $("dropEmpty").hidden=!!src; $("fotoActs").hidden=!src;
+}
+async function handlePhoto(file){
+  if(!file || !/^image\//.test(file.type)) return;
+  try{
+    const img=await loadImage(file);
+    let q=.82, full=shrink(img,1400,q); while(full.length>700000 && q>.4){ q-=.12; full=shrink(img,1100,q); }
+    let tq=.6, th=shrink(img,180,tq); while(th.length>30000 && tq>.25){ tq-=.1; th=shrink(img,150,tq); }
+    fotoNew=full; fotoKucukNew=th; fotoRemoved=false; showPhoto(full);
+    readCard(img);
+  }catch(e){ toast("Fotoğraf açılamadı"); }
+}
+$("drop").onclick=()=>$("fotoInput").click();
+$("drop").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("fotoInput").click(); } };
+$("fotoChange").onclick=()=>$("fotoInput").click();
+$("fotoRemove").onclick=()=>{ fotoNew=null; fotoKucukNew=""; fotoRemoved=true; showPhoto(""); $("fotoInput").value=""; };
+$("fotoInput").onchange=e=>handlePhoto(e.target.files[0]);
+["dragenter","dragover"].forEach(t=>$("drop").addEventListener(t,e=>{ e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{ e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop",e=>handlePhoto(e.dataTransfer.files[0]));
+document.addEventListener("paste",e=>{
+  if($("sheet").hidden) return;
+  const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));
+  if(it){ e.preventDefault(); handlePhoto(it.getAsFile()); }
+});
+
+// Fotoğraftaki alıcı bilgilerini (ad, telefon, e-posta, adres) okuyup boş alanlara yazar.
+let ocrLib=null;
+function loadOcr(){
+  if(!ocrLib) ocrLib=new Promise((ok,no)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"; sc.onload=()=>ok(window.Tesseract); sc.onerror=()=>{ ocrLib=null; no(); }; document.head.append(sc); });
+  return ocrLib;
+}
+function parseCard(text){
+  const lines=text.split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  const out={};
+  // Telefon: OCR "+" işaretini "4" okuyabilir; sondaki 10 haneyi (5xx...) alıp 0 ile yazarız.
+  let tel=null;
+  for(const l of lines){ const d=l.replace(/\D/g,""); if(d.length>=10 && d.length<=13 && /5\d{9}$/.test(d)){ tel=d.slice(-10); break; } }
+  if(tel) out.telefon="0"+tel.slice(0,3)+" "+tel.slice(3,6)+" "+tel.slice(6,8)+" "+tel.slice(8);
+  // E-posta: OCR "@" işaretini "©" ya da "®" okuyabilir.
+  const mail=text.replace(/\s*[©®]\)?\s*/g,"@").match(/[\w.+-]+@[\w-]+\.[\w.]+/); if(mail) out.eposta=mail[0].replace(/\.$/,"").toLowerCase();
+  let i=lines.findIndex(l=>/^al[ıi1]c[ıi1]/i.test(l));
+  if(i>=0){
+    i++; while(i<lines.length && /g[üu]ncelle/i.test(lines[i])) i++;
+    const name=(lines[i]||"").replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû' .-]/g,"").trim();
+    if(name){ const w=name.split(" ").filter(Boolean); out.ad=w.length>1?w.slice(0,-1).join(" "):w[0]; if(w.length>1) out.soyad=w[w.length-1]; }
+    const addr=[];
+    for(let k=i+1;k<lines.length;k++){
+      const l=lines[k];
+      const c=l.replace(/^[^\wÇĞİÖŞÜçğıöşü+]+/,"");
+      if(/@|enlem|boylam/i.test(c) || /^\+?[\d\s()-]{10,}$/.test(c)) break;
+      addr.push(c);
+    }
+    if(addr.length) out.adres=addr.join(" ").trim();
+  }
+  return out;
+}
+async function readCard(img){
+  const msg=$("ocrMsg"); msg.hidden=false; msg.textContent="Fotoğraftaki bilgiler okunuyor…";
+  const token={}; readCard.token=token;
+  try{
+    const T=await loadOcr();
+    const c=document.createElement("canvas"); const sc=Math.min(1,1600/img.naturalWidth); c.width=img.naturalWidth*sc; c.height=img.naturalHeight*sc;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const {data}=await T.recognize(c,"tur");
+    if(readCard.token!==token || $("sheet").hidden) return;
+    const got=parseCard(data.text||""); const filled=[];
+    for(const [k,v] of Object.entries(got)){ const f=form.elements[k]; if(f && v && !f.value.trim()){ f.value=v; filled.push(k); } }
+    const L={ad:"ad",soyad:"soyad",telefon:"telefon",eposta:"e-posta",adres:"adres"};
+    msg.textContent = filled.length ? "Fotoğraftan okundu: "+filled.map(k=>L[k]).join(", ")+". Yanlışsa düzeltebilirsin." : "Fotoğraf eklendi.";
+  }catch(e){ if(readCard.token===token) msg.textContent="Fotoğraf eklendi."; }
+}
+
 function openSheet(r){
   editingId = r ? r.id : null;
-  $("sheetTitle").textContent = r ? ([r.ad,r.soyad].filter(Boolean).join(" ")||"Kayıt") : "Yeni influencer";
-  form.reset();
+  $("sheetTitle").textContent = r ? displayName(r) : "Yeni influencer";
+  form.reset(); readCard.token=null;
   TEXT_FIELDS.forEach(k=>{ form.elements[k].value = r ? (r[k]??"") : ""; });
   setRadio("kargo", find(KARGO,r?.kargo).v); setRadio("video", find(VIDEO,r?.video).v); setRadio("duzenli", find(DUZENLI,r?.duzenli).v);
+  $("prows").innerHTML=""; const ps=parseProducts(r?.urunler); (ps.length?ps:[null]).forEach(p=>addProdRow(p)); fillProdList();
+  fotoNew=null; fotoKucukNew=""; fotoRemoved=false; $("fotoInput").value=""; $("ocrMsg").hidden=true;
+  showPhoto(r?.fotoKucuk||"");
+  if(r?.foto) getPhoto(r.id).then(d=>{ if(editingId===r.id && !fotoNew && !fotoRemoved) showPhoto(d); }).catch(()=>{});
+  $("more").open=false;
   $("arcBtn").hidden = !r; $("delBtn").hidden = !r; disarmDel(); $("arcBtn").textContent = r?.arsiv ? "Arşivden çıkar" : "Arşivle";
   $("formErr").hidden=true;
   $("scrim").hidden=false; $("sheet").hidden=false;
-  if(!r) setTimeout(()=>$("i-ad").focus(),30);
 }
 // Barkod girilince kargo durumu henüz gönderim öncesindeyse "Barkodu oluşturuldu" seçilir.
 $("i-barkod").addEventListener("input",e=>{
@@ -541,7 +727,7 @@ function closeSheet(){ $("scrim").hidden=true; $("sheet").hidden=true; editingId
 $("addBtn").onclick=()=>openSheet(null);
 $("closeBtn").onclick=closeSheet; $("cancelBtn").onclick=closeSheet; $("scrim").onclick=closeSheet;
 $("refreshBtn").onclick=()=>load(false);
-document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("sheet").hidden) closeSheet(); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(!$("lb").hidden) closeLightbox(); else if(!$("sheet").hidden) closeSheet(); });
 
 form.addEventListener("submit", async e=>{
   e.preventDefault();
@@ -550,14 +736,21 @@ form.addEventListener("submit", async e=>{
   item.kargo=form.querySelector('input[name="kargo"]:checked').value;
   item.video=form.querySelector('input[name="video"]:checked').value;
   item.duzenli=form.querySelector('input[name="duzenli"]:checked').value;
-  if(!item.ad){ showErr("Ad alanı zorunlu."); form.elements.ad.focus(); return; }
+  item.urunler=readProducts();
+  const cur=editingId && rows.find(x=>x.id===editingId);
+  const hasPhoto=!!fotoNew || (cur && cur.fotoKucuk && !fotoRemoved);
+  if(!item.ad && !item.barkod && !hasPhoto){ showErr("Alıcı kartının fotoğrafını, barkodu ya da adı ekleyin."); return; }
+  if(fotoNew){ item.fotoData=fotoNew; item.fotoKucuk=fotoKucukNew; }
+  else if(fotoRemoved && cur && cur.fotoKucuk){ item.fotoSil=true; }
   if(item.eposta && !EMAIL_RE.test(item.eposta)){ showErr("E-posta adresi geçersiz görünüyor."); form.elements.eposta.focus(); return; }
   if(editingId) item.id=editingId;
-  $("saveBtn").disabled=true; $("saveBtn").textContent="Kaydediliyor…";
+  $("saveBtn").disabled=true; $("saveBtn").textContent=item.fotoData?"Fotoğraf yükleniyor…":"Kaydediliyor…";
   try{
     const saved = await apiSave(item, editingId?"duzenlendi":"eklendi");
     // Apps Script kodu henüz güncellenmediyse yeni sütunlar yoktur; kullanıcıyı uyar.
-    const missing=[["eposta","e-posta"],["barkod","barkod"]].filter(([f])=>item[f] && !Object.prototype.hasOwnProperty.call(saved,f)).map(x=>x[1]);
+    if(item.fotoData) photoCache[saved.id]=Promise.resolve(item.fotoData);
+    if(item.fotoSil) delete photoCache[saved.id];
+    const missing=[["eposta","e-posta"],["barkod","barkod"],["fotoKucuk","fotoğraf"]].filter(([f])=>item[f] && !Object.prototype.hasOwnProperty.call(saved,f)).map(x=>x[1]);
     if(missing.length){ showErr("Kayıt kaydedildi ama "+missing.join(" ve ")+" tabloya yazılmadı: Google Apps Script kodunun güncellenmesi gerekiyor."); return; }
     toast(editingId?"Kaydedildi":"Eklendi"); closeSheet();
   }

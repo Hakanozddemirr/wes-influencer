@@ -15,10 +15,47 @@ const SET_NAME = 'Ayarlar';
 const DEFAULT_PASSWORD = 'atewes4465';
 
 const FIELDS = ['id', 'ad', 'soyad', 'telefon', 'instagram', 'adres', 'boy', 'kilo', 'beden', 'urunler',
-  'kargo', 'firma', 'takip', 'video', 'duzenli', 'notlar', 'arsiv', 'createdAt', 'updatedAt', 'eposta', 'barkod'];
+  'kargo', 'firma', 'takip', 'video', 'duzenli', 'notlar', 'arsiv', 'createdAt', 'updatedAt', 'eposta', 'barkod', 'foto', 'fotoKucuk'];
 const HEADERS = ['ID', 'Ad', 'Soyad', 'Telefon', 'Instagram', 'Adres', 'Boy (cm)', 'Kilo (kg)', 'Beden', 'Gönderilen ürünler',
-  'Kargo durumu', 'Kargo firması', 'Takip no', 'Video durumu', 'Düzenli çalışma', 'Notlar', 'Arşivde', 'Eklenme', 'Son güncelleme', 'E-posta', 'Barkod no'];
-const EDITABLE = FIELDS.filter(f => !['id', 'createdAt', 'updatedAt'].includes(f));
+  'Kargo durumu', 'Kargo firması', 'Takip no', 'Video durumu', 'Düzenli çalışma', 'Notlar', 'Arşivde', 'Eklenme', 'Son güncelleme', 'E-posta', 'Barkod no', 'Fotoğraf parçası', 'Fotoğraf (küçük)'];
+const EDITABLE = FIELDS.filter(f => !['id', 'createdAt', 'updatedAt', 'foto'].includes(f));
+// Alıcı kartı fotoğrafı: büyük hâli gizli "Fotograflar" sayfasında parçalar hâlinde durur
+// (hücre sınırı 50.000 karakter). Küçük önizleme ana sayfadaki "fotoKucuk" sütunundadır.
+const PHOTO_NAME = 'Fotograflar';
+const CHUNK = 45000;
+
+function photoSheet_(ss) {
+  let p = ss.getSheetByName(PHOTO_NAME);
+  if (!p) {
+    p = ss.insertSheet(PHOTO_NAME);
+    p.getRange(1, 1, 1, 3).setValues([['Kayıt ID', 'Parça', 'Veri']]).setFontWeight('bold');
+    p.setFrozenRows(1);
+    p.hideSheet();
+  }
+  return p;
+}
+function photoRows_(p, id) {
+  if (p.getLastRow() < 2) return [];
+  return p.getRange(2, 1, p.getLastRow() - 1, 1).createTextFinder(String(id)).matchEntireCell(true)
+    .findAll().map(c => c.getRow());
+}
+function photoDelete_(p, id) {
+  photoRows_(p, id).sort((a, b) => b - a).forEach(r => p.deleteRow(r));
+}
+function photoWrite_(p, id, data) {
+  photoDelete_(p, id);
+  const parts = [];
+  for (let i = 0; i < data.length; i += CHUNK) parts.push([String(id), String(parts.length), data.slice(i, i + CHUNK)]);
+  if (!parts.length) return 0;
+  const r = p.getLastRow() + 1;
+  if (r + parts.length - 1 > p.getMaxRows()) p.insertRowsAfter(p.getMaxRows(), parts.length + 20);
+  p.getRange(r, 1, parts.length, 3).setNumberFormat('@').setValues(parts);
+  return parts.length;
+}
+function photoRead_(p, id) {
+  return photoRows_(p, id).map(r => p.getRange(r, 2, 1, 2).getValues()[0])
+    .sort((a, b) => Number(a[0]) - Number(b[0])).map(x => x[1]).join('');
+}
 // Not: yeni alanlar her zaman sona eklenir, böylece mevcut sütunlar kaymaz.
 
 /** Eksik başlıkları (ör. sonradan eklenen E-posta sütunu) tabloya yazar. */
@@ -46,7 +83,7 @@ function textTail_(sh, rowNum) {
  */
 function tumVerileriSil() {
   const ss = SpreadsheetApp.getActive();
-  [SHEET_NAME, HIST_NAME].forEach(name => {
+  [SHEET_NAME, HIST_NAME, PHOTO_NAME].forEach(name => {
     const sh = ss.getSheetByName(name);
     if (!sh) return;
     const last = sh.getLastRow();
@@ -113,6 +150,7 @@ function readAll_(sh) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (String(p.key || '').trim() !== password_()) return json_({ ok: false, error: 'sifre' });
+  if (p.foto) return json_({ ok: true, data: photoRead_(photoSheet_(SpreadsheetApp.getActive()), p.foto) });
   const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
   if (!sh) return json_({ ok: false, error: 'kurulum' });
   ensureHeaders_(sh);
@@ -143,6 +181,7 @@ function doPost(e) {
       const old = sh.getRange(rowNum, 1, 1, FIELDS.length).getValues()[0];
       hist.appendRow([now, item.id, 'silindi', JSON.stringify(rowToObj_(old))]);
       sh.deleteRow(rowNum);
+      photoDelete_(photoSheet_(ss), item.id);
       return json_({ ok: true, id: String(item.id) });
     }
     if (body.action !== 'save') return json_({ ok: false, error: 'istek' });
@@ -163,6 +202,12 @@ function doPost(e) {
           next[i] = f === 'arsiv' ? (item[f] ? 'Evet' : '') : String(item[f] == null ? '' : item[f]);
         }
       });
+      if (item.fotoData) next[FIELDS.indexOf('foto')] = String(photoWrite_(photoSheet_(ss), item.id, String(item.fotoData)));
+      else if (item.fotoSil) {
+        photoDelete_(photoSheet_(ss), item.id);
+        next[FIELDS.indexOf('foto')] = '';
+        next[FIELDS.indexOf('fotoKucuk')] = '';
+      }
       next[FIELDS.indexOf('updatedAt')] = now;
       textTail_(sh, rowNum);
       range.setValues([next]);
@@ -172,15 +217,15 @@ function doPost(e) {
     const row = FIELDS.map(f => {
       if (f === 'id') return Utilities.getUuid().slice(0, 8);
       if (f === 'createdAt' || f === 'updatedAt') return now;
-      if (f === 'arsiv') return '';
+      if (f === 'arsiv' || f === 'foto') return '';
       return String(item[f] == null ? '' : item[f]);
     });
+    if (item.fotoData) row[FIELDS.indexOf('foto')] = String(photoWrite_(photoSheet_(ss), row[0], String(item.fotoData)));
     const r = sh.getLastRow() + 1;
     if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 100);
     sh.getRange(r, 1, 1, 17).setNumberFormat('@');
     sh.getRange(r, 18, 1, 2).setNumberFormat('dd.mm.yyyy hh:mm');
     textTail_(sh, r);
-    sh.getRange(r, 20, 1, 1).setNumberFormat('@');
     sh.getRange(r, 1, 1, FIELDS.length).setValues([row]);
     hist.appendRow([now, row[0], 'eklendi', '']);
     return json_({ ok: true, item: rowToObj_(row) });
